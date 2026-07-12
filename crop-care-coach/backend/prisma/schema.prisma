@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FARMER
+  EXPERT
+  ADMIN
+}
+
+enum CallType {
+  AUTOMATED_ADVISORY
+  LIVE_EXPERT
+}
+
+enum CallStatus {
+  QUEUED
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  name               String
+  phone              String   @unique
+  passwordHash       String
+  preferredLanguage  String   @default("en") // e.g. "ta", "hi", "en" — drives TTS/STT locale
+  role               Role     @default(FARMER)
+  createdAt          DateTime @default(now())
+
+  diaryEntries DiaryEntry[]
+  diagnoses    Diagnosis[]
+  callLogs     CallLog[]
+}
+
+model DiaryEntry {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  cropName  String
+  note      String
+  imageUrl  String?
+  createdAt DateTime @default(now())
+
+  diagnosis   Diagnosis? @relation(fields: [diagnosisId], references: [id])
+  diagnosisId String?
+}
+
+model Diagnosis {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  imageUrl      String?
+  label         String // raw model label, e.g. "Tomato___Late_blight"
+  crop          String
+  condition     String
+  confidence    Float
+  lowConfidence Boolean
+  advisoryKey   String
+  createdAt     DateTime @default(now())
+
+  diaryEntries DiaryEntry[]
+  callLogs     CallLog[]
+}
+
+// Not wired up to Twilio yet — schema is ready so diagnosis -> call routing
+// can be built directly against it once the voice service exists.
+model CallLog {
+  id          String     @id @default(uuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  diagnosisId String?
+  diagnosis   Diagnosis? @relation(fields: [diagnosisId], references: [id])
+  type        CallType
+  status      CallStatus @default(QUEUED)
+  language    String
+  createdAt   DateTime   @default(now())
+}
