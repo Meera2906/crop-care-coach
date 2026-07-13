@@ -84,10 +84,13 @@ class DiseaseClassifier:
 classifier = DiseaseClassifier()
 
 
+import re
+
 def parse_label(label: str) -> tuple[str, str]:
-    """'Tomato___Late_blight' -> ('Tomato', 'Late blight')"""
-    if "___" in label:
-        crop, condition = label.split("___", 1)
+    """'Tomato___Late_blight' or 'Tomato_Bacterial_spot' -> ('Tomato', 'Late blight')"""
+    parts = re.split(r'_+', label, maxsplit=1)
+    if len(parts) == 2:
+        crop, condition = parts
     else:
         crop, condition = label, "unknown"
-    return crop, condition.replace("_", " ")
+    return crop.replace("_", " "), condition.replace("_", " ")
