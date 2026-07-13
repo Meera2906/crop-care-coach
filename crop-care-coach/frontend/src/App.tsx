@@ -25,7 +25,7 @@ function AppShell() {
   const showNav = user && isAuth;
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-paper print:min-h-0 print:bg-transparent">
       <Routes>
         {/* Auth */}
         <Route path="/login" element={<LoginPage />} />

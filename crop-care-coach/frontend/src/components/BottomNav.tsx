@@ -12,7 +12,7 @@ const TABS = [
 export function BottomNav() {
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 bg-white border-t border-sage-200"
+      className="fixed bottom-0 inset-x-0 bg-white border-t border-sage-200 print:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div

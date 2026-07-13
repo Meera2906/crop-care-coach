@@ -33,6 +33,7 @@ export function SosButton({ diagnosisId }: SosButtonProps) {
       disabled={loading}
       title="Emergency Support Call"
       aria-label="Emergency support call"
+      className="print:hidden"
       style={{
         position: "fixed",
         bottom: "84px", // above bottom nav
