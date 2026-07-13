@@ -23,8 +23,9 @@ crop-care-coach/
 - [x] Repo scaffolding
 - [x] ML service skeleton (FastAPI, image preprocessing, prediction endpoint)
 - [ ] Train/fine-tune disease classification model on PlantVillage
-- [ ] Backend: auth, diary CRUD, diagnosis proxy endpoint
-- [ ] Voice call automation (Twilio) + regional language TTS/STT (Bhashini)
+- [x] Backend: auth, diary CRUD, diagnosis proxy endpoint
+- [x] Voice call automation (Twilio) — simulated mode works today, real calls need a Twilio account
+- [ ] Regional language TTS/translation (Bhashini) — currently a mock passthrough by design, see backend/README.md
 - [ ] Frontend: upload flow, diary UI, expert dashboard
 - [ ] Deploy (Render + Vercel)
 

@@ -12,8 +12,7 @@
     "resolveJsonModule": true,
     "moduleResolution": "node",
     "declaration": false,
-    "sourceMap": true,
-    "ignoreDeprecations": "6.0"
+    "sourceMap": true
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

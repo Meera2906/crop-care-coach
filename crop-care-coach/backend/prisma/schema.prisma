@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -73,13 +72,16 @@ model Diagnosis {
 // Not wired up to Twilio yet — schema is ready so diagnosis -> call routing
 // can be built directly against it once the voice service exists.
 model CallLog {
-  id          String     @id @default(uuid())
-  userId      String
-  user        User       @relation(fields: [userId], references: [id])
-  diagnosisId String?
-  diagnosis   Diagnosis? @relation(fields: [diagnosisId], references: [id])
-  type        CallType
-  status      CallStatus @default(QUEUED)
-  language    String
-  createdAt   DateTime   @default(now())
+  id              String     @id @default(uuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id])
+  diagnosisId     String?
+  diagnosis       Diagnosis? @relation(fields: [diagnosisId], references: [id])
+  type            CallType
+  status          CallStatus @default(QUEUED)
+  language        String
+  transcript      String? // the advisory script actually read/played on the call — kept for audit + expert review
+  externalCallSid String? @unique // Twilio's Call SID, used to match status webhooks back to this row
+  simulated       Boolean    @default(false) // true when no Twilio credentials were configured (dev/demo mode)
+  createdAt       DateTime   @default(now())
 }
