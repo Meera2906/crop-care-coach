@@ -42,7 +42,7 @@ class DiseaseClassifier:
             )
             return
         try:
-            import tflite_runtime.interpreter as tflite
+            import tflite_runtime.interpreter as tflite  # type: ignore
 
             self.interpreter = tflite.Interpreter(model_path=str(MODEL_FILE))
         except ImportError:
