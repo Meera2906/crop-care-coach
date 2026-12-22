@@ -7,7 +7,6 @@ import {
 } from "../lib/weather";
 import { getArticlesFor } from "../lib/agriNews";
 import { NewsSection } from "../components/NewsSection";
-import { WeatherIcon } from "../components/Icons";
 import type { WeatherData } from "../types";
 
 const QUICK_CITIES = ["Bengaluru", "Hyderabad", "Pune", "Nashik", "Coimbatore"];
@@ -175,44 +174,35 @@ export function WeatherPage() {
         </div>
       )}
 
-      {/* High-contrast weather hero */}
+      {/* Emerald Weather Card (matching reference!) */}
       {loading || !weather ? (
-        <div className="skeleton h-48 w-full rounded-2xl" />
+        <div className="skeleton h-44 w-full rounded-[24px]" />
       ) : (
-        <section
-          className="relative overflow-hidden rounded-2xl p-5 sm:p-6 text-white shadow-[0_10px_28px_rgba(20,58,77,0.22)]"
-          style={{
-            background: "linear-gradient(135deg, #13384a 0%, #1d5773 55%, #277394 100%)",
-          }}
-        >
-          <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-
-          <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80">
-                <WeatherIcon size={14} className="text-sky-100" />
-                <span>{weather.city}</span>
-              </div>
-              <div className="flex items-end gap-3">
-                <p className="font-display text-5xl sm:text-6xl font-bold leading-none tabular-nums text-white">
-                  {weather.temp}°C
-                </p>
-                <div className="pb-1">
-                  <p className="font-display text-sm font-semibold text-white">
-                    {weather.condition}
-                  </p>
-                  <p className="text-xs text-white/75 tabular-nums">
-                    Feels like {weather.feelsLike}°C
-                  </p>
-                </div>
-              </div>
+        <section className="overflow-hidden rounded-[24px] bg-leaf-600 text-white shadow-[0_12px_30px_rgba(11,93,59,0.22)]">
+          <div className="p-5 sm:p-6 flex items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs text-white/80 font-medium">
+                {weather.city}, {new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+              </p>
+              <p className="font-display text-4xl sm:text-5xl font-bold leading-none tabular-nums text-white">
+                {weather.temp}°C
+              </p>
+              <p className="text-xs text-white/85 tabular-nums">
+                Humidity {weather.humidity}% · Wind {weather.windSpeed} km/h
+              </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:w-72">
-              <HeroStat label="Humidity" value={`${weather.humidity}%`} />
-              <HeroStat label="Wind" value={`${weather.windSpeed} km/h`} />
-              <HeroStat label="UV Index" value={`${weather.uvIndex}`} />
+            <div className="flex flex-col items-center gap-1.5 shrink-0">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 border border-white/20">
+                <ConditionGlyph condition={weather.condition} className="h-9 w-9 text-amber-100" />
+              </div>
+              <span className="text-xs font-semibold text-white/95">{weather.condition}</span>
             </div>
+          </div>
+
+          <div className="bg-leaf-700/80 border-t border-white/10 px-5 py-3 text-xs text-white/90">
+            {advice[0]?.replace(/^[\p{Emoji}\uFE0F\u200D]+\s*/u, "") ??
+              "Conditions look suitable for routine field work today."}
           </div>
         </section>
       )}
@@ -304,17 +294,6 @@ export function WeatherPage() {
         subtitle="Practical field notes timed around rain, humidity, and leaf health"
         articles={articles}
       />
-    </div>
-  );
-}
-
-function HeroStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl bg-white/12 backdrop-blur-sm border border-white/15 px-3 py-2.5">
-      <p className="text-[10px] font-medium uppercase tracking-wider text-white/70">{label}</p>
-      <p className="font-display text-sm sm:text-base font-bold text-white tabular-nums mt-0.5">
-        {value}
-      </p>
     </div>
   );
 }

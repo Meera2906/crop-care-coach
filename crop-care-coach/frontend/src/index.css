@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Grounded botanical field palette — high contrast, sunlight-readable */
-  --color-paper: #f6f4ee;
+  /* Reference-inspired crisp emerald + soft mint-gray canvas */
+  --color-paper: #f3f6f4;
   --color-surface: #ffffff;
-  --color-ink: #19221b;
-  --color-leaf-50: #edf3ee;
-  --color-leaf-100: #d6e4d8;
-  --color-leaf-400: #3d6b4d;
-  --color-leaf-600: #1f4d35;
-  --color-leaf-700: #163a27;
-  --color-gold-300: #ead5a8;
-  --color-gold-500: #b8801e;
-  --color-gold-600: #8f6110;
-  --color-rust-100: #f7e4df;
-  --color-rust-200: #ecc8be;
-  --color-rust-500: #a83c24;
-  --color-rust-600: #8a2f1b;
-  --color-rust-700: #6f2414;
-  --color-sage-50: #f4f3ee;
-  --color-sage-200: #e2dfd5;
-  --color-sage-400: #b5b2a6;
-  --color-sky-100: #e7f1f6;
-  --color-sky-500: #296b8c;
-  --color-sky-600: #1d516b;
-  --color-amber-100: #f8eed6;
-  --color-amber-500: #9a6814;
+  --color-ink: #13221a;
+  --color-leaf-50: #e8f3ed;
+  --color-leaf-100: #cfe6d9;
+  --color-leaf-400: #1f7a53;
+  --color-leaf-600: #0b5d3b;
+  --color-leaf-700: #084a2f;
+  --color-gold-300: #f3dfab;
+  --color-gold-500: #d99b1e;
+  --color-gold-600: #9f6d0b;
+  --color-rust-100: #fae6e2;
+  --color-rust-200: #f1cbc3;
+  --color-rust-500: #b8422b;
+  --color-rust-600: #983320;
+  --color-rust-700: #7a2717;
+  --color-sage-50: #f5f8f6;
+  --color-sage-200: #e3ebe6;
+  --color-sage-400: #b1c2b8;
+  --color-sky-100: #e5f3f9;
+  --color-sky-500: #2b7ea1;
+  --color-sky-600: #1d5d7a;
+  --color-amber-100: #fbf1d8;
+  --color-amber-500: #b07814;
 
   --font-display: "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -49,7 +49,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold-500);
+    outline: 2px solid var(--color-leaf-400);
     outline-offset: 2px;
   }
 }
@@ -66,43 +66,43 @@
 
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-sage-200 bg-white px-3.5 py-2.5 text-sm text-ink
+    @apply w-full rounded-xl border border-sage-200 bg-white px-4 py-2.5 text-sm text-ink
       placeholder:text-ink/40 transition-colors focus:border-leaf-600 focus:outline-none;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-leaf-600 px-4 py-3
-      font-display text-sm font-semibold text-white shadow-xs transition-colors
-      hover:bg-leaf-700 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-leaf-600 px-5 py-3
+      font-display text-sm font-semibold text-white shadow-[0_6px_16px_rgba(11,93,59,0.22)] transition-all
+      hover:bg-leaf-700 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-sage-200 bg-white px-4 py-3
-      font-display text-sm font-semibold text-ink transition-colors
-      hover:border-leaf-400 hover:bg-leaf-50 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-sage-200 bg-white px-5 py-3
+      font-display text-sm font-semibold text-ink transition-all
+      hover:border-leaf-400 hover:bg-leaf-50 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-alert {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rust-500 px-4 py-3
-      font-display text-sm font-semibold text-white shadow-xs transition-colors
-      hover:bg-rust-600 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-rust-500 px-5 py-3
+      font-display text-sm font-semibold text-white shadow-[0_6px_16px_rgba(184,66,43,0.2)] transition-all
+      hover:bg-rust-600 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .card {
-    @apply rounded-xl border border-sage-200 bg-white p-4 shadow-[0_1px_2px_rgba(25,34,27,0.03)];
+    @apply rounded-[20px] border border-sage-200/80 bg-white p-4 shadow-[0_4px_18px_rgba(11,93,59,0.045)];
   }
 
   .badge-severity-low {
-    @apply inline-flex items-center gap-1 rounded-md bg-leaf-50 border border-leaf-100 px-2 py-0.5 text-[11px] font-semibold text-leaf-700;
+    @apply inline-flex items-center gap-1 rounded-full bg-leaf-50 border border-leaf-100 px-2.5 py-0.5 text-[11px] font-semibold text-leaf-700;
   }
   .badge-severity-medium {
-    @apply inline-flex items-center gap-1 rounded-md bg-amber-100 border border-gold-300 px-2 py-0.5 text-[11px] font-semibold text-gold-600;
+    @apply inline-flex items-center gap-1 rounded-full bg-amber-100 border border-gold-300 px-2.5 py-0.5 text-[11px] font-semibold text-gold-600;
   }
   .badge-severity-high {
-    @apply inline-flex items-center gap-1 rounded-md bg-rust-100 border border-rust-200 px-2 py-0.5 text-[11px] font-semibold text-rust-600;
+    @apply inline-flex items-center gap-1 rounded-full bg-rust-100 border border-rust-200 px-2.5 py-0.5 text-[11px] font-semibold text-rust-600;
   }
   .badge-stage {
-    @apply inline-flex items-center rounded-md border border-sage-200 bg-sage-50 px-2 py-0.5 text-[11px] font-medium text-ink/70;
+    @apply inline-flex items-center rounded-full border border-sage-200 bg-sage-50 px-2.5 py-0.5 text-[11px] font-medium text-ink/70;
   }
 
   .section-label {
@@ -113,10 +113,10 @@
     @apply flex flex-col items-center justify-center gap-1 py-2 font-display text-[10px] font-medium transition-colors;
   }
   .tab-item-active {
-    @apply text-leaf-700 font-semibold;
+    @apply text-leaf-600 font-semibold;
   }
   .tab-item-inactive {
-    @apply text-ink/45 hover:text-ink/70;
+    @apply text-ink/40 hover:text-ink/70;
   }
 }
 
@@ -139,8 +139,8 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #eceae2 25%, #f4f3ee 50%, #eceae2 75%);
+  background: linear-gradient(90deg, #e7eee9 25%, #f2f6f3 50%, #e7eee9 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
 }

@@ -244,92 +244,103 @@ export function DiseaseDetectorPage() {
     <>
       {showTips && <PhotographyTips onClose={() => setShowTips(false)} />}
 
-      <div className="px-5 pt-8 pb-32 max-w-sm mx-auto">
-        <div className="flex items-start justify-between mb-1">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-leaf-700">Disease Detector</h1>
-            <p className="text-sm text-ink/60 mt-1">
-              Upload a leaf photo for AI-assisted screening
-            </p>
-          </div>
-          <button
-            id="photo-tips-btn"
-            onClick={() => setShowTips(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-sage-200 bg-white px-3 py-2 text-xs font-semibold text-ink/70 hover:bg-leaf-50 transition-colors mt-1"
-          >
-            📸 Tips
-          </button>
-        </div>
-
-        <ScanFrame imageUrl={previewUrl} isProcessing={stage === "compressing" || stage === "uploading"} />
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handleFileSelected}
-          className="hidden"
-          id="photo-input"
-        />
-
-        {(stage === "idle" || stage === "error") && (
-          <label
-            htmlFor="photo-input"
-            className="btn-primary w-full mt-4 flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-            {stage === "error" ? "Try another photo" : "Take / Upload Photo"}
-          </label>
-        )}
-
-        {compressionInfo && (stage === "uploading" || stage === "done") && (
-          <p className="text-center text-xs text-ink/40 mt-2">{compressionInfo} compressed before upload</p>
-        )}
-
-        {stage === "compressing" && (
-          <div className="mt-4 text-center space-y-2">
-            <div className="inline-flex gap-1">
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className="inline-block w-2 h-2 rounded-full bg-leaf-400"
-                  style={{ animation: `fade-in-up 0.6s ${i * 0.15}s infinite alternate` }}
-                />
-              ))}
+      <div
+        className="min-h-[calc(100vh-3.5rem)] lg:min-h-screen px-4 sm:px-6 pt-5 lg:pt-8 pb-32 lg:pb-12 text-white"
+        style={{
+          background:
+            "radial-gradient(circle at 18% 12%, #295a3c 0%, #163725 46%, #0c2216 100%)",
+        }}
+      >
+        <div className="mx-auto max-w-md lg:max-w-xl space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9de0b7]">
+                AI Leaf Scanner
+              </p>
+              <h1 className="font-display text-2xl font-bold text-white mt-0.5">
+                Scan Result
+              </h1>
             </div>
-            <p className="text-sm text-ink/60">Compressing photo...</p>
-          </div>
-        )}
-        {stage === "uploading" && (
-          <p className="text-center text-sm text-ink/60 mt-4">🔍 Analysing your leaf...</p>
-        )}
-
-        {error && (
-          <div className="mt-4 rounded-xl bg-rust-100 p-3 text-sm text-rust-600">{error}</div>
-        )}
-
-        {analysis && (
-          <div className="mt-5 space-y-3">
-            <DiseaseResultCard
-              analysis={analysis}
-              onGetPlan={handleGetPlan}
-              onTalkToExpert={handleTalkToExpert}
-              expertCallState={expertCallState}
-            />
-
             <button
-              id="scan-another-btn"
-              onClick={reset}
-              className="w-full py-2 text-sm text-ink/50 hover:text-ink/70 transition-colors"
+              id="photo-tips-btn"
+              onClick={() => setShowTips(true)}
+              className="rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors mt-1"
             >
-              ↩ Scan another leaf
+              Photo tips
             </button>
           </div>
-        )}
+
+          <ScanFrame imageUrl={previewUrl} isProcessing={stage === "compressing" || stage === "uploading"} />
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleFileSelected}
+            className="hidden"
+            id="photo-input"
+          />
+
+          {(stage === "idle" || stage === "error") && (
+            <label
+              htmlFor="photo-input"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3.5 font-display text-sm font-semibold text-leaf-700 shadow-[0_10px_24px_rgba(0,0,0,0.28)] hover:bg-leaf-50 cursor-pointer transition-all active:scale-[0.99]"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              {stage === "error" ? "Try another photo" : "Take / Upload Photo"}
+            </label>
+          )}
+
+          {compressionInfo && (stage === "uploading" || stage === "done") && (
+            <p className="text-center text-[11px] text-white/60 tabular-nums">
+              {compressionInfo} compressed client-side before upload
+            </p>
+          )}
+
+          {stage === "compressing" && (
+            <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md py-3 px-4 text-center text-xs text-white/85">
+              Compressing photo for low-bandwidth upload...
+            </div>
+          )}
+          {stage === "uploading" && (
+            <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md py-3 px-4 text-center text-xs text-white/85">
+              Analyzing leaf with quantized TFLite model...
+            </div>
+          )}
+
+          {error && (
+            <div className="rounded-2xl border border-rust-200/40 bg-rust-500/25 px-4 py-3 text-xs font-medium text-[#ffe2db]">
+              {error}
+            </div>
+          )}
+
+          {analysis && (
+            <div className="space-y-3">
+              <button
+                id="scan-another-btn"
+                onClick={reset}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                Rescan your plant
+              </button>
+
+              <DiseaseResultCard
+                analysis={analysis}
+                onGetPlan={handleGetPlan}
+                onTalkToExpert={handleTalkToExpert}
+                expertCallState={expertCallState}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </>
   );
