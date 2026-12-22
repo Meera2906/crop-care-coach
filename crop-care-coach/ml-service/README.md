@@ -41,9 +41,17 @@ a test image right from the browser.
   cheaply and small. If you train in Keras/TF, convert to `.tflite` before
   dropping it in `models/`.
 
+## Trained model
+
+- **Architecture**: Transfer-learned **MobileNetV2** (ImageNet backbone, frozen) + `GlobalAveragePooling2D` → `Dense(128, relu)` → `Dropout(0.2)` → `Dense(15, softmax)`
+- **Dataset**: PlantVillage (15 classes: bell pepper, potato, and tomato diseases + healthy)
+- **Export**: Dynamic-range quantized TFLite (`models/plant_disease.tflite`, ~2.7 MB) from `training/model.keras` (~11.6 MB)
+- **Training scripts**:
+  - `training/train.py` — loads PlantVillage (80/20 train/val split), writes `app/labels.json`, trains for 5 epochs, saves `training/model.keras`
+  - `training/export_tflite.py` — converts `training/model.keras` to quantized `models/plant_disease.tflite`
+
 ## Next steps
 
-1. Train/fine-tune on PlantVillage, export as `models/plant_disease.tflite`
-2. Verify `labels.json` order exactly matches your training class indices —
-   this is the #1 place mismatches silently produce wrong diagnoses
-3. Point `backend/` at this service's `/predict` endpoint
+1. Fine-tune top layers of MobileNetV2 and add data augmentation to improve field-condition generalization beyond PlantVillage studio backgrounds
+2. Add an evaluation script (`confusion matrix`, per-class precision/recall) and record validation accuracy in this README
+3. Deploy the Docker container to Render/Railway and lock down CORS origins to the deployed backend/frontend

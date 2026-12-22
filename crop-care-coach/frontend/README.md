@@ -51,22 +51,33 @@ compile errors, not runtime/UX logic bugs.
 
 ## Structure
 
-```
+```text
 src/
 ├── lib/
 │   ├── api.ts               axios instance, JWT injection, 401 -> logout
-│   ├── auth.tsx              AuthContext (login/register/logout, persisted user)
-│   └── imageCompression.ts   client-side resize + WebP compression before upload
+│   ├── auth.tsx             AuthContext (login/register/logout, persisted user)
+│   ├── cropStorage.ts       localStorage helper for CropTrackerPage
+│   ├── imageCompression.ts  client-side resize (max 800px) + WebP compression (<150KB)
+│   ├── market.ts            mock mandi price data
+│   └── weather.ts           mock weather forecast data
 ├── components/
-│   ├── ScanFrame.tsx         signature viewfinder visual for the capture screen
-│   ├── ConfidenceBadge.tsx   confidence display, tone-shifts on low confidence
-│   ├── BottomNav.tsx         mobile tab navigation
-│   └── ProtectedRoute.tsx    auth guard
+│   ├── BottomNav.tsx        mobile tab navigation
+│   ├── ConfidenceBadge.tsx  confidence display, tone-shifts on low confidence
+│   ├── DiseaseResultCard.tsx enriched diagnosis/treatment card
+│   ├── PhotographyTips.tsx  capture guidance for better leaf photos
+│   ├── ProtectedRoute.tsx   auth guard
+│   ├── ScanFrame.tsx        signature viewfinder visual for the capture screen
+│   └── SosButton.tsx        floating global emergency live-expert call button
 └── pages/
     ├── LoginPage.tsx / RegisterPage.tsx
-    ├── HomePage.tsx           the core scan -> compress -> diagnose -> act flow
+    ├── DashboardPage.tsx    home hub: weather, crop tracker, mandi, scan, emergency call
+    ├── DiseaseDetectorPage.tsx scan -> compress -> diagnose -> treatment details
+    ├── CropTrackerPage.tsx  track sowing, activities, disease logs, harvest progress
+    ├── MarketPage.tsx       mandi prices view
+    ├── WeatherPage.tsx      weather & forecast view
+    ├── SettingsPage.tsx     profile & preferences
     ├── DiaryListPage.tsx / DiaryEntryFormPage.tsx / DiaryEntryDetailPage.tsx
-    └── CallHistoryPage.tsx
+    └── CallHistoryPage.tsx  automated & live-expert call logs
 ```
 
 ## Next steps

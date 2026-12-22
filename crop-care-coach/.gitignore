@@ -10,9 +10,11 @@ dist/
 build/
 .env
 
-# Models (large binary files — track via releases or LFS, not git)
+# Models & datasets (large binary files — track via releases or LFS, not git)
 ml-service/models/*.tflite
 ml-service/models/*.h5
+ml-service/training/*.keras
+ml-service/training/dataset/
 
 # OS/editor
 .DS_Store

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getCrops, daysUntilHarvest, cropProgress } from "../lib/cropStorage";
 import { getMockWeather } from "../lib/weather";
 import { getMockMandiPrices } from "../lib/market";
+import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import type { WeatherData, MandiPrice, CropRecord } from "../types";
 
@@ -126,7 +127,18 @@ export function DashboardPage() {
   const [weather] = useState<WeatherData>(getMockWeather("Your Location"));
   const [crops, setCrops] = useState<CropRecord[]>([]);
   const [prices, setPrices] = useState<MandiPrice[]>([]);
-  const [sosTriggered, setSosTriggered] = useState(false);
+  const [sosStatus, setSosStatus] = useState<"idle" | "loading" | "sent" | "error">("idle");
+
+  async function handleEmergencyCall() {
+    if (sosStatus === "loading" || sosStatus === "sent") return;
+    setSosStatus("loading");
+    try {
+      await api.post("/api/calls/trigger", { callType: "LIVE_EXPERT" });
+      setSosStatus("sent");
+    } catch {
+      setSosStatus("error");
+    }
+  }
 
   useEffect(() => {
     setCrops(getCrops());
@@ -219,21 +231,33 @@ export function DashboardPage() {
       {/* Row 5: Emergency Support */}
       <button
         id="dash-emergency-card"
-        onClick={() => setSosTriggered(true)}
-        className="w-full rounded-2xl p-4 text-left active:scale-[0.98] transition-transform"
+        onClick={handleEmergencyCall}
+        disabled={sosStatus === "loading"}
+        className="w-full rounded-2xl p-4 text-left active:scale-[0.98] transition-transform disabled:opacity-80"
         style={{
-          background: sosTriggered
-            ? "linear-gradient(135deg, #2f5233 0%, #4f7a45 100%)"
-            : "linear-gradient(135deg, #963f21 0%, #b5502d 100%)",
+          background:
+            sosStatus === "sent"
+              ? "linear-gradient(135deg, #2f5233 0%, #4f7a45 100%)"
+              : "linear-gradient(135deg, #963f21 0%, #b5502d 100%)",
         }}
       >
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white/60 mb-1">Emergency Support</p>
-            {sosTriggered ? (
+            {sosStatus === "sent" ? (
               <>
                 <p className="font-display text-lg font-bold text-white">✅ Expert Called</p>
                 <p className="text-white/70 text-sm mt-0.5">You'll receive a call shortly</p>
+              </>
+            ) : sosStatus === "error" ? (
+              <>
+                <p className="font-display text-lg font-bold text-white">Couldn't place call</p>
+                <p className="text-white/70 text-sm mt-0.5">Tap to retry connecting to an expert</p>
+              </>
+            ) : sosStatus === "loading" ? (
+              <>
+                <p className="font-display text-lg font-bold text-white">Connecting...</p>
+                <p className="text-white/70 text-sm mt-0.5">Requesting a live agriculture expert</p>
               </>
             ) : (
               <>
@@ -244,9 +268,9 @@ export function DashboardPage() {
           </div>
           <div
             className="text-3xl"
-            style={{ animation: sosTriggered ? "none" : "pulse-ring 2s infinite" }}
+            style={{ animation: sosStatus === "sent" ? "none" : "pulse-ring 2s infinite" }}
           >
-            {sosTriggered ? "✅" : "📞"}
+            {sosStatus === "sent" ? "✅" : "📞"}
           </div>
         </div>
       </button>

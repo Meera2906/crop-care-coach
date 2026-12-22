@@ -7,13 +7,17 @@ import { isTwilioConfigured, twilioClient } from "../services/twilioClient";
 import { buildAdvisoryScript } from "../services/advisoryScript";
 import { translationProvider } from "../services/translationProvider";
 
-const triggerCallSchema = z.object({
-  diagnosisId: z.string().uuid(),
-  // Defaults to AUTOMATED_ADVISORY; caller can request LIVE_EXPERT directly
-  // (e.g. the farmer taps "talk to an expert now" in the app instead of
-  // waiting for the automated call).
-  callType: z.enum(["AUTOMATED_ADVISORY", "LIVE_EXPERT"]).default("AUTOMATED_ADVISORY"),
-});
+const triggerCallSchema = z
+  .object({
+    diagnosisId: z.string().uuid().optional(),
+    // Defaults to AUTOMATED_ADVISORY; caller can request LIVE_EXPERT directly
+    // (e.g. the farmer taps "talk to an expert now" or the global SOS button).
+    callType: z.enum(["AUTOMATED_ADVISORY", "LIVE_EXPERT"]).default("AUTOMATED_ADVISORY"),
+  })
+  .refine((data) => data.callType === "LIVE_EXPERT" || Boolean(data.diagnosisId), {
+    message: "diagnosisId is required for AUTOMATED_ADVISORY calls",
+    path: ["diagnosisId"],
+  });
 
 export async function triggerCall(req: Request, res: Response) {
   const parsed = triggerCallSchema.safeParse(req.body);
@@ -25,27 +29,33 @@ export async function triggerCall(req: Request, res: Response) {
   const user = await prisma.user.findUnique({ where: { id: req.user!.userId } });
   if (!user) throw new HttpError(401, "User not found");
 
-  const diagnosis = await prisma.diagnosis.findFirst({
-    where: { id: diagnosisId, userId: user.id },
-  });
-  if (!diagnosis) throw new HttpError(404, "Diagnosis not found");
+  let diagnosis = null;
+  if (diagnosisId) {
+    diagnosis = await prisma.diagnosis.findFirst({
+      where: { id: diagnosisId, userId: user.id },
+    });
+    if (!diagnosis) throw new HttpError(404, "Diagnosis not found");
+  }
 
-  const englishScript = buildAdvisoryScript({
-    crop: diagnosis.crop,
-    condition: diagnosis.condition,
-    confidence: diagnosis.confidence,
-    lowConfidence: diagnosis.lowConfidence,
-  });
+  const englishScript = diagnosis
+    ? buildAdvisoryScript({
+        crop: diagnosis.crop,
+        condition: diagnosis.condition,
+        confidence: diagnosis.confidence,
+        lowConfidence: diagnosis.lowConfidence,
+      })
+    : "You requested an emergency call with an agriculture expert. Press 1 now to connect, or we will call you back shortly.";
   const transcript = await translationProvider.translate(englishScript, user.preferredLanguage);
 
-  // Effective call type: force LIVE_EXPERT if the model wasn't confident,
-  // regardless of what the caller asked for — this is a safety floor, not a suggestion.
-  const effectiveType = diagnosis.lowConfidence ? "LIVE_EXPERT" : callType;
+  // Effective call type: force LIVE_EXPERT if the model wasn't confident or no
+  // diagnosis was attached, regardless of what the caller asked for — this is
+  // a safety floor, not a suggestion.
+  const effectiveType = !diagnosis || diagnosis.lowConfidence ? "LIVE_EXPERT" : callType;
 
   const callLog = await prisma.callLog.create({
     data: {
       userId: user.id,
-      diagnosisId: diagnosis.id,
+      diagnosisId: diagnosis?.id,
       type: effectiveType,
       language: user.preferredLanguage,
       transcript,

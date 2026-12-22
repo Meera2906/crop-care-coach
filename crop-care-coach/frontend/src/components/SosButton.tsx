@@ -6,33 +6,33 @@ interface SosButtonProps {
 }
 
 export function SosButton({ diagnosisId }: SosButtonProps) {
-  const [triggered, setTriggered] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">("idle");
 
   async function handleSos() {
-    if (loading || triggered) return;
-    setLoading(true);
+    if (status === "loading" || status === "sent") return;
+    setStatus("loading");
     try {
       await api.post("/api/calls/trigger", {
         ...(diagnosisId ? { diagnosisId } : {}),
         callType: "LIVE_EXPERT",
       });
-      setTriggered(true);
+      setStatus("sent");
     } catch {
-      // silent — show visual feedback anyway
-      setTriggered(true);
-    } finally {
-      setLoading(false);
+      setStatus("error");
+      window.setTimeout(() => setStatus("idle"), 3000);
     }
   }
+
+  const background =
+    status === "sent" ? "#4f7a45" : status === "error" ? "#7f1d1d" : "#b5502d";
 
   return (
     <button
       id="sos-btn"
       onClick={handleSos}
-      disabled={loading}
-      title="Emergency Support Call"
-      aria-label="Emergency support call"
+      disabled={status === "loading"}
+      title={status === "error" ? "Call failed — tap to retry" : "Emergency Support Call"}
+      aria-label={status === "error" ? "Call failed, tap to retry" : "Emergency support call"}
       className="print:hidden"
       style={{
         position: "fixed",
@@ -42,10 +42,10 @@ export function SosButton({ diagnosisId }: SosButtonProps) {
         width: "56px",
         height: "56px",
         borderRadius: "50%",
-        background: triggered ? "#4f7a45" : "#b5502d",
+        background,
         color: "white",
         border: "none",
-        cursor: loading ? "wait" : "pointer",
+        cursor: status === "loading" ? "wait" : "pointer",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -55,15 +55,20 @@ export function SosButton({ diagnosisId }: SosButtonProps) {
         fontFamily: "var(--font-display)",
         boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
         transition: "background 0.3s, transform 0.15s",
-        animation: triggered ? "none" : "pulse-ring 2s infinite",
+        animation: status === "sent" ? "none" : "pulse-ring 2s infinite",
       }}
     >
-      {triggered ? (
+      {status === "sent" ? (
         <>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <polyline points="20 6 9 17 4 12" />
           </svg>
           <span style={{ marginTop: "1px" }}>OK</span>
+        </>
+      ) : status === "error" ? (
+        <>
+          <span style={{ fontSize: "14px", lineHeight: 1 }}>!</span>
+          <span style={{ marginTop: "1px" }}>RETRY</span>
         </>
       ) : (
         <>
