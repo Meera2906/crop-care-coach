@@ -27,8 +27,15 @@ class DiagnosisResponse(BaseModel):
         description="True if top prediction confidence is below the routing threshold — "
         "the backend should suggest connecting to a live expert instead of an automated call",
     )
+    is_mock: bool = Field(
+        False,
+        description="True ONLY when explicit mock mode is enabled via ALLOW_MOCK_MODEL=true. "
+        "Never true for real model predictions.",
+    )
 
 
 class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
+    mock_mode: bool = False
+    model_path: str = "models/plant_disease.tflite"

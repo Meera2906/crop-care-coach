@@ -26,18 +26,16 @@ export interface DiagnosisResult {
   routeToExpert: boolean;
 }
 
-/** Extended disease analysis with severity/stage/treatment */
+/** Safe disease analysis summary without unverified pesticide dosages or inferred severity */
 export interface DiseaseAnalysis {
   disease: string;
   crop: string;
-  severity: "Low" | "Medium" | "High";
-  stage: "Early" | "Mid" | "Advanced" | "None" | "Unknown";
   confidence: number;
-  treatment: string;
-  chemicalDetails?: string;
-  organicAlternatives?: string;
-  environmentalFactors?: string;
-  immediateActions?: string;
+  lowConfidence: boolean;
+  routeToExpert: boolean;
+  isHealthy: boolean;
+  isUnknown: boolean;
+  guidance: string;
   prevention: string;
   followUp: string;
   diagnosisId?: string;

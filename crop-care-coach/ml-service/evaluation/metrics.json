@@ -1,0 +1,62 @@
+{
+  "generated_at_utc": "2026-12-22T06:30:10.469461+00:00",
+  "evaluation_type": "VALIDATION_ONLY_NOT_INDEPENDENT_TEST",
+  "split_config": {
+    "method": "tf.keras.utils.image_dataset_from_directory",
+    "val_split": 0.2,
+    "seed": 123,
+    "image_size": [
+      224,
+      224
+    ],
+    "note": "Reconstructed original 80/20 validation split from training/train.py. NOT an untouched test set."
+  },
+  "skipped_validation_files": [],
+  "training_history_available": false,
+  "training_history_note": "Original training/train.py did not save epoch history (loss/accuracy curves).",
+  "tensorflow_version": "2.17.1",
+  "keras": {
+    "sample_count": 4127,
+    "correct_count": 3829,
+    "incorrect_count": 298,
+    "accuracy": 0.927793,
+    "accuracy_pct": 92.78,
+    "macro_precision": 0.921823,
+    "macro_recall": 0.920646,
+    "macro_f1": 0.920691,
+    "weighted_precision": 0.930025,
+    "weighted_recall": 0.927793,
+    "weighted_f1": 0.928378,
+    "low_confidence_threshold": 0.55,
+    "low_confidence_count": 132,
+    "low_confidence_pct": 3.2,
+    "low_confidence_incorrect_count": 75,
+    "mean_confidence_all": 0.936818,
+    "mean_confidence_correct": 0.955416,
+    "mean_confidence_incorrect": 0.697847,
+    "median_confidence_correct": 0.997731,
+    "median_confidence_incorrect": 0.691393
+  },
+  "tflite": {
+    "sample_count": 4127,
+    "correct_count": 3815,
+    "incorrect_count": 312,
+    "accuracy": 0.9244,
+    "accuracy_pct": 92.44,
+    "macro_precision": 0.91912,
+    "macro_recall": 0.914723,
+    "macro_f1": 0.915915,
+    "weighted_precision": 0.927454,
+    "weighted_recall": 0.9244,
+    "weighted_f1": 0.925056,
+    "low_confidence_threshold": 0.55,
+    "low_confidence_count": 146,
+    "low_confidence_pct": 3.54,
+    "low_confidence_incorrect_count": 80,
+    "mean_confidence_all": 0.933159,
+    "mean_confidence_correct": 0.952877,
+    "mean_confidence_incorrect": 0.692065,
+    "median_confidence_correct": 0.997519,
+    "median_confidence_incorrect": 0.677043
+  }
+}

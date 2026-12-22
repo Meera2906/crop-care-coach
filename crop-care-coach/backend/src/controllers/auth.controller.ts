@@ -5,15 +5,14 @@ import { hashPassword, comparePassword } from "../utils/password";
 import { signToken } from "../utils/jwt";
 import { HttpError } from "../middleware/errorHandler";
 
-const registerSchema = z.object({
+export const registerSchema = z.object({
   name: z.string().min(1),
   phone: z.string().min(8).max(15),
   password: z.string().min(6),
   preferredLanguage: z.string().default("en"),
-  role: z.enum(["FARMER", "EXPERT"]).default("FARMER"),
 });
 
-const loginSchema = z.object({
+export const loginSchema = z.object({
   phone: z.string().min(8).max(15),
   password: z.string().min(1),
 });
@@ -23,7 +22,7 @@ export async function register(req: Request, res: Response) {
   if (!parsed.success) {
     throw new HttpError(400, parsed.error.issues.map((i) => i.message).join(", "));
   }
-  const { name, phone, password, preferredLanguage, role } = parsed.data;
+  const { name, phone, password, preferredLanguage } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { phone } });
   if (existing) {
@@ -31,8 +30,9 @@ export async function register(req: Request, res: Response) {
   }
 
   const passwordHash = await hashPassword(password);
+  // Public registration must always assign FARMER — never trust client-supplied role.
   const user = await prisma.user.create({
-    data: { name, phone, passwordHash, preferredLanguage, role },
+    data: { name, phone, passwordHash, preferredLanguage, role: "FARMER" },
   });
 
   const token = signToken({ userId: user.id, role: user.role });

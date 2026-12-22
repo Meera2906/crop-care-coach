@@ -1,0 +1,17 @@
+{
+  "evaluation_type": "VALIDATION_ONLY_NOT_INDEPENDENT_TEST",
+  "keras_batched_inference": {
+    "batch_size": 32,
+    "total_seconds": 106.605,
+    "avg_ms_per_image": 25.831
+  },
+  "tflite_single_image_inference": {
+    "mean_ms": 37.007,
+    "median_ms": 35.31,
+    "p95_ms": 46.058,
+    "min_ms": 32.944,
+    "max_ms": 113.73,
+    "total_s": 152.727
+  },
+  "device": "CPU (local Windows)"
+}

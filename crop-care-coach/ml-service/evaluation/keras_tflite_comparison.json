@@ -1,0 +1,55 @@
+{
+  "evaluation_type": "VALIDATION_ONLY_NOT_INDEPENDENT_TEST",
+  "keras_model_bytes": 11621435,
+  "keras_model_mib": 11.08,
+  "tflite_model_bytes": 2695552,
+  "tflite_model_mib": 2.57,
+  "size_reduction_factor": 4.31,
+  "tflite_input_details": [
+    {
+      "name": "serving_default_input_layer_1:0",
+      "shape": [
+        1,
+        224,
+        224,
+        3
+      ],
+      "dtype": "float32",
+      "quantization": [
+        0.0,
+        0
+      ]
+    }
+  ],
+  "tflite_output_details": [
+    {
+      "name": "StatefulPartitionedCall_1:0",
+      "shape": [
+        1,
+        15
+      ],
+      "dtype": "float32",
+      "quantization": [
+        0.0,
+        0
+      ]
+    }
+  ],
+  "input_normalization": "float32 in [0, 1] externally; internal Rescaling(2.0, -1.0) maps to [-1, 1]",
+  "keras_accuracy": 0.927793,
+  "tflite_accuracy": 0.9244,
+  "accuracy_diff_keras_minus_tflite": 0.003393,
+  "prediction_agreement_rate": 0.969227,
+  "prediction_agreement_pct": 96.92,
+  "max_abs_prob_diff": 0.623017,
+  "mean_abs_prob_diff": 0.004524,
+  "keras_avg_ms_per_image_batched": 25.831,
+  "tflite_avg_ms_per_image_single": 37.007,
+  "tf_vs_pillow_resize_check": {
+    "sample_count": 300,
+    "prediction_agreement_rate": 0.983333,
+    "prediction_agreement_pct": 98.33,
+    "mean_abs_prob_diff": 0.004047,
+    "max_abs_prob_diff": 0.455818
+  }
+}

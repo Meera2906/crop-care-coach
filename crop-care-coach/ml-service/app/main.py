@@ -3,7 +3,7 @@ import logging
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.model import classifier, parse_label
+from app.model import ModelUnavailableError, classifier, parse_label
 from app.schemas import DiagnosisResponse, DiseasePrediction, HealthResponse
 from app.utils.image_processing import InvalidImageError, decode_image, preprocess_for_model
 
@@ -29,11 +29,23 @@ app.add_middleware(
 
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
-    return HealthResponse(status="ok", model_loaded=classifier.is_loaded)
+    status = "ok" if classifier.is_loaded else ("mock" if classifier.is_mock_active else "degraded")
+    return HealthResponse(
+        status=status,
+        model_loaded=classifier.is_loaded,
+        mock_mode=classifier.is_mock_active,
+        model_path="models/plant_disease.tflite",
+    )
 
 
 @app.post("/predict", response_model=DiagnosisResponse)
 async def predict(image: UploadFile = File(...)) -> DiagnosisResponse:
+    if not classifier.is_loaded and not classifier.is_mock_active:
+        raise HTTPException(
+            503,
+            "Plant disease model is unavailable. Ensure models/plant_disease.tflite is present.",
+        )
+
     if image.content_type not in ("image/jpeg", "image/png", "image/webp"):
         raise HTTPException(415, f"Unsupported content type: {image.content_type}")
 
@@ -45,7 +57,10 @@ async def predict(image: UploadFile = File(...)) -> DiagnosisResponse:
         raise HTTPException(400, str(exc)) from exc
 
     tensor = preprocess_for_model(decoded)
-    results = classifier.predict(tensor, top_k=3)
+    try:
+        results, is_mock = classifier.predict(tensor, top_k=3)
+    except ModelUnavailableError as exc:
+        raise HTTPException(503, str(exc)) from exc
 
     predictions = []
     for label, confidence in results:
@@ -60,4 +75,5 @@ async def predict(image: UploadFile = File(...)) -> DiagnosisResponse:
         top_k=predictions[1:],
         advisory_key=top.label,
         low_confidence=top.confidence < LOW_CONFIDENCE_THRESHOLD,
+        is_mock=is_mock,
     )
