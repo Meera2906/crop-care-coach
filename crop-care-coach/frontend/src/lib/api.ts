@@ -29,7 +29,15 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const requestUrl = String(error.config?.url ?? "");
+    const isAuthRequest =
+      requestUrl.includes("/api/auth/login") ||
+      requestUrl.includes("/api/auth/register");
+    const onLoginPage =
+      window.location.pathname === "/login" ||
+      window.location.pathname === "/admin/login";
+
+    if (error.response?.status === 401 && !isAuthRequest && !onLoginPage) {
       clearToken();
       // Full reload rather than router navigation — guarantees all in-memory
       // auth state is wiped, not just the token.

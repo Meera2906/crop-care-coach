@@ -124,9 +124,24 @@ Run each service in its own terminal. See each service's README for details:
    npm run dev
    ```
 
+## Demonstration Checklist (Interview Walkthrough)
+
+1. Open `http://localhost:5173` and log in as a farmer (registering publicly always assigns `FARMER`).
+2. Show the **Dashboard**: real PostgreSQL counts (`Scans`, `Diary`, `Calls`), floating weather card (`Demo`), and quick access tiles.
+3. Open **Scan Leaf** (`/scan`), upload a PlantVillage image (e.g., `Pepper__bell___healthy` or `Potato___Late_blight`), show client-side compression (`<150 KB`), real TFLite prediction (`is_mock: false`), **`Model confidence`** label, non-dosage guidance, and **`View & print screening summary`**.
+4. Open **Field Diary** (`/diary`), add a note linked to the scan, refresh the page to confirm PostgreSQL persistence.
+5. Trigger **Call expert** (or **Request expert call**), open **Call History** (`/calls`) to show the persisted `CallLog` transcript and `Simulated` badge.
+6. Show **Crop Analytics** (`/crops`), **Weather** (`/weather`), and **Mandi Prices** (`/market`) — honestly noting local/demo data.
+7. Open **Admin Console** (`/admin/login`) to demonstrate RBAC (`401` unauth, `403` for farmers, full review queue + call status updates for `ADMIN`).
+8. Show `docker compose ps` — all 4 services healthy with `crop-care-postgres-data` preserved.
+
 ## Known limitations (intentionally transparent)
 
+- `CropTrackerPage` currently persists crops in `localStorage` (`ccc_crops`) rather than PostgreSQL.
+- `SettingsPage` profile editing is not yet connected to a backend endpoint (`PATCH /api/auth/me`); it displays real read-only account details and safe JSON export.
 - `services/translationProvider.ts` and `services/ttsProvider.ts` are mock passthroughs pending Bhashini/Google Cloud API keys (Twilio's `<Say>` already covers `en-IN`, `hi-IN`, and `ta-IN`).
-- `CropTrackerPage` currently persists crops in `localStorage` rather than PostgreSQL.
-- `WeatherPage` and `MarketPage` use mock datasets for demonstration.
+- Twilio voice calls run in simulated mode (`simulated: true`) unless Twilio credentials are configured.
+- `WeatherPage` and `MarketPage` use clearly labeled demo datasets unless `VITE_OPENWEATHER_KEY` / `VITE_DATAGOVIN_KEY` are provided; editorial news cards are sample content.
+- `LOW_CONFIDENCE_THRESHOLD` is `0.55` (baseline PlantVillage validation caught `80 / 312` errors; not yet calibrated on real field photographs).
+- Rate limiting is in-memory per process (use Redis if scaling across multiple backend instances).
 - The PlantVillage training images were previously committed to git history; `.gitignore` now excludes `training/dataset/` and `*.keras` going forward.
