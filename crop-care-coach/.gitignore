@@ -12,6 +12,8 @@ build/
 
 # Models & datasets (large binary files — track via releases or LFS, not git)
 ml-service/models/*.tflite
+# Exception: quantized TFLite model (~2.7 MB) is tracked so clones work out of the box
+!ml-service/models/plant_disease.tflite
 ml-service/models/*.h5
 ml-service/training/*.keras
 ml-service/training/dataset/
