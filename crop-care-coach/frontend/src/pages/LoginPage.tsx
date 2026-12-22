@@ -67,6 +67,12 @@ export function LoginPage() {
           Create an account
         </Link>
       </p>
+      <p className="mt-4 text-center text-xs text-ink/45">
+        Operations team?{" "}
+        <Link to="/admin/login" className="font-semibold text-ink/65 hover:text-leaf-700 hover:underline">
+          Admin console
+        </Link>
+      </p>
     </div>
   );
 }

@@ -1,10 +1,13 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import { BottomNav } from "./components/BottomNav";
+import { AdminRoute } from "./components/AdminRoute";
+import { AppSidebar, BottomNav, MobileTopBar } from "./components/BottomNav";
 import { SosButton } from "./components/SosButton";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { AdminLoginPage } from "./pages/AdminLoginPage";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DiseaseDetectorPage } from "./pages/DiseaseDetectorPage";
 import { CropTrackerPage } from "./pages/CropTrackerPage";
@@ -19,37 +22,47 @@ import { CallHistoryPage } from "./pages/CallHistoryPage";
 function AppShell() {
   const { user } = useAuth();
   const location = useLocation();
-  const isAuth =
-    !location.pathname.startsWith("/login") &&
-    !location.pathname.startsWith("/register");
-  const showNav = user && isAuth;
+  const isAuthPage =
+    location.pathname.startsWith("/login") ||
+    location.pathname.startsWith("/register") ||
+    location.pathname.startsWith("/admin");
+  const showShell = Boolean(user && !isAuthPage);
 
   return (
     <div className="min-h-screen bg-paper print:min-h-0 print:bg-transparent">
-      <Routes>
-        {/* Auth */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+      {showShell && <AppSidebar />}
+      {showShell && <MobileTopBar />}
 
-        {/* Main tabs */}
-        <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-        <Route path="/scan" element={<ProtectedRoute><DiseaseDetectorPage /></ProtectedRoute>} />
-        <Route path="/crops" element={<ProtectedRoute><CropTrackerPage /></ProtectedRoute>} />
-        <Route path="/market" element={<ProtectedRoute><MarketPage /></ProtectedRoute>} />
-        <Route path="/weather" element={<ProtectedRoute><WeatherPage /></ProtectedRoute>} />
-        <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+      <main className={showShell ? "lg:pl-60" : ""}>
+        <Routes>
+          {/* Auth */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-        {/* Legacy / secondary routes */}
-        <Route path="/diary" element={<ProtectedRoute><DiaryListPage /></ProtectedRoute>} />
-        <Route path="/diary/new" element={<ProtectedRoute><DiaryEntryFormPage /></ProtectedRoute>} />
-        <Route path="/diary/:id" element={<ProtectedRoute><DiaryEntryDetailPage /></ProtectedRoute>} />
-        <Route path="/calls" element={<ProtectedRoute><CallHistoryPage /></ProtectedRoute>} />
+          {/* Admin console */}
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          {/* Main routes */}
+          <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+          <Route path="/scan" element={<ProtectedRoute><DiseaseDetectorPage /></ProtectedRoute>} />
+          <Route path="/diary" element={<ProtectedRoute><DiaryListPage /></ProtectedRoute>} />
+          <Route path="/diary/new" element={<ProtectedRoute><DiaryEntryFormPage /></ProtectedRoute>} />
+          <Route path="/diary/:id" element={<ProtectedRoute><DiaryEntryDetailPage /></ProtectedRoute>} />
+          <Route path="/calls" element={<ProtectedRoute><CallHistoryPage /></ProtectedRoute>} />
 
-      {showNav && <BottomNav />}
-      {showNav && <SosButton />}
+          {/* Farm tools & account */}
+          <Route path="/crops" element={<ProtectedRoute><CropTrackerPage /></ProtectedRoute>} />
+          <Route path="/market" element={<ProtectedRoute><MarketPage /></ProtectedRoute>} />
+          <Route path="/weather" element={<ProtectedRoute><WeatherPage /></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+
+      {showShell && <BottomNav />}
+      {showShell && <SosButton />}
     </div>
   );
 }

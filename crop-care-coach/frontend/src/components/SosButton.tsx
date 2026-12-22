@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../lib/api";
+import { CheckIcon, PhoneIcon } from "./Icons";
 
 interface SosButtonProps {
   diagnosisId?: string;
@@ -19,65 +20,37 @@ export function SosButton({ diagnosisId }: SosButtonProps) {
       setStatus("sent");
     } catch {
       setStatus("error");
-      window.setTimeout(() => setStatus("idle"), 3000);
+      window.setTimeout(() => setStatus("idle"), 3500);
     }
   }
 
-  const background =
-    status === "sent" ? "#4f7a45" : status === "error" ? "#7f1d1d" : "#b5502d";
+  const label =
+    status === "loading"
+      ? "Connecting..."
+      : status === "sent"
+      ? "Expert requested"
+      : status === "error"
+      ? "Retry call"
+      : "Call expert";
+
+  const tone =
+    status === "sent"
+      ? "bg-leaf-600 text-white hover:bg-leaf-700"
+      : status === "error"
+      ? "bg-rust-700 text-white hover:bg-rust-600"
+      : "bg-rust-500 text-white hover:bg-rust-600";
 
   return (
     <button
       id="sos-btn"
       onClick={handleSos}
       disabled={status === "loading"}
-      title={status === "error" ? "Call failed — tap to retry" : "Emergency Support Call"}
-      aria-label={status === "error" ? "Call failed, tap to retry" : "Emergency support call"}
-      className="print:hidden"
-      style={{
-        position: "fixed",
-        bottom: "84px", // above bottom nav
-        right: "16px",
-        zIndex: 50,
-        width: "56px",
-        height: "56px",
-        borderRadius: "50%",
-        background,
-        color: "white",
-        border: "none",
-        cursor: status === "loading" ? "wait" : "pointer",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: "9px",
-        fontWeight: 700,
-        fontFamily: "var(--font-display)",
-        boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
-        transition: "background 0.3s, transform 0.15s",
-        animation: status === "sent" ? "none" : "pulse-ring 2s infinite",
-      }}
+      title="Request an immediate call with an agriculture expert"
+      aria-label={label}
+      className={`print:hidden fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-display text-xs font-semibold shadow-lg transition-colors active:scale-[0.98] disabled:opacity-80 ${tone}`}
     >
-      {status === "sent" ? (
-        <>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          <span style={{ marginTop: "1px" }}>OK</span>
-        </>
-      ) : status === "error" ? (
-        <>
-          <span style={{ fontSize: "14px", lineHeight: 1 }}>!</span>
-          <span style={{ marginTop: "1px" }}>RETRY</span>
-        </>
-      ) : (
-        <>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
-          </svg>
-          <span style={{ marginTop: "1px" }}>SOS</span>
-        </>
-      )}
+      {status === "sent" ? <CheckIcon size={15} /> : <PhoneIcon size={15} />}
+      <span>{label}</span>
     </button>
   );
 }

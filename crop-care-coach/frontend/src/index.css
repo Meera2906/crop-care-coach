@@ -1,35 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette - warm harvest tones, not the generic cream+terracotta AI look.
-     Deep leaf green for trust/primary actions, turmeric gold for the accent
-     (evokes Indian harvest/spice, distinct hue family from cliche terracotta),
-     soil rust reserved for alerts and low-confidence states only. */
-  --color-paper: #f7f4e8;
-  --color-ink: #1e2a1a;
-  --color-leaf-50: #eef4ec;
-  --color-leaf-100: #d3e3cd;
-  --color-leaf-400: #4f7a45;
-  --color-leaf-600: #2f5233;
-  --color-leaf-700: #22401f;
-  --color-gold-300: #ecd08a;
-  --color-gold-500: #d9a62e;
-  --color-gold-600: #b5851e;
-  --color-rust-100: #f2ddd2;
-  --color-rust-500: #b5502d;
-  --color-rust-600: #963f21;
-  --color-sage-200: #dee5d3;
-  --color-sage-400: #b9c4ac;
-  --color-sky-100: #ddf1fb;
-  --color-sky-500: #2d9bca;
-  --color-sky-600: #1e7ba0;
-  --color-amber-100: #fef3c7;
-  --color-amber-500: #f59e0b;
+  /* Grounded botanical field palette — high contrast, sunlight-readable */
+  --color-paper: #f6f4ee;
+  --color-surface: #ffffff;
+  --color-ink: #19221b;
+  --color-leaf-50: #edf3ee;
+  --color-leaf-100: #d6e4d8;
+  --color-leaf-400: #3d6b4d;
+  --color-leaf-600: #1f4d35;
+  --color-leaf-700: #163a27;
+  --color-gold-300: #ead5a8;
+  --color-gold-500: #b8801e;
+  --color-gold-600: #8f6110;
+  --color-rust-100: #f7e4df;
+  --color-rust-200: #ecc8be;
+  --color-rust-500: #a83c24;
+  --color-rust-600: #8a2f1b;
+  --color-rust-700: #6f2414;
+  --color-sage-50: #f4f3ee;
+  --color-sage-200: #e2dfd5;
+  --color-sage-400: #b5b2a6;
+  --color-sky-100: #e7f1f6;
+  --color-sky-500: #296b8c;
+  --color-sky-600: #1d516b;
+  --color-amber-100: #f8eed6;
+  --color-amber-500: #9a6814;
 
-  /* Type - Lexend for display: it's a typeface specifically designed to
-     improve reading proficiency, a real fit for an app serving users with
-     varying literacy. IBM Plex Sans for body: strong multi-script support,
-     matters once Tamil/Hindi UI text lands. */
   --font-display: "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -39,6 +36,8 @@
     font-family: var(--font-body);
     background-color: var(--color-paper);
     color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -46,11 +45,11 @@
   h3,
   .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
-  /* Visible keyboard focus everywhere */
   :focus-visible {
-    outline: 3px solid var(--color-gold-500);
+    outline: 2px solid var(--color-gold-500);
     outline-offset: 2px;
   }
 }
@@ -67,98 +66,67 @@
 
 @layer components {
   .input {
-    @apply w-full rounded-xl border-2 border-sage-200 bg-white px-4 py-3 text-base text-ink
-      placeholder:text-ink/40 focus:border-leaf-400 focus:outline-none;
+    @apply w-full rounded-lg border border-sage-200 bg-white px-3.5 py-2.5 text-sm text-ink
+      placeholder:text-ink/40 transition-colors focus:border-leaf-600 focus:outline-none;
   }
 
   .btn-primary {
-    @apply rounded-xl bg-leaf-600 px-5 py-3.5 font-display text-base font-semibold text-white
-      transition-colors hover:bg-leaf-700 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-leaf-600 px-4 py-3
+      font-display text-sm font-semibold text-white shadow-xs transition-colors
+      hover:bg-leaf-700 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-secondary {
-    @apply rounded-xl border-2 border-leaf-600 px-5 py-3.5 font-display text-base font-semibold
-      text-leaf-700 transition-colors hover:bg-leaf-50 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-sage-200 bg-white px-4 py-3
+      font-display text-sm font-semibold text-ink transition-colors
+      hover:border-leaf-400 hover:bg-leaf-50 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-alert {
-    @apply rounded-xl bg-rust-500 px-5 py-3.5 font-display text-base font-semibold text-white
-      transition-colors hover:bg-rust-600 disabled:opacity-50 disabled:pointer-events-none;
-  }
-
-  .btn-sos {
-    @apply rounded-full bg-rust-500 p-4 font-display font-bold text-white shadow-lg
-      transition-transform hover:scale-105 active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rust-500 px-4 py-3
+      font-display text-sm font-semibold text-white shadow-xs transition-colors
+      hover:bg-rust-600 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .card {
-    @apply rounded-2xl border border-sage-200 bg-white p-4;
+    @apply rounded-xl border border-sage-200 bg-white p-4 shadow-[0_1px_2px_rgba(25,34,27,0.03)];
   }
 
-  .card-gradient-green {
-    @apply rounded-2xl p-4 text-white;
-    background: linear-gradient(135deg, #2f5233 0%, #4f7a45 100%);
-  }
-
-  .card-gradient-sky {
-    @apply rounded-2xl p-4 text-white;
-    background: linear-gradient(135deg, #1e7ba0 0%, #2d9bca 100%);
-  }
-
-  .card-gradient-gold {
-    @apply rounded-2xl p-4 text-ink;
-    background: linear-gradient(135deg, #ecd08a 0%, #d9a62e 100%);
-  }
-
-  .card-gradient-rust {
-    @apply rounded-2xl p-4 text-white;
-    background: linear-gradient(135deg, #963f21 0%, #b5502d 100%);
-  }
-
-  /* Severity badges */
   .badge-severity-low {
-    @apply inline-flex items-center rounded-full bg-leaf-100 px-2.5 py-0.5 text-xs font-semibold text-leaf-700;
+    @apply inline-flex items-center gap-1 rounded-md bg-leaf-50 border border-leaf-100 px-2 py-0.5 text-[11px] font-semibold text-leaf-700;
   }
   .badge-severity-medium {
-    @apply inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-500;
+    @apply inline-flex items-center gap-1 rounded-md bg-amber-100 border border-gold-300 px-2 py-0.5 text-[11px] font-semibold text-gold-600;
   }
   .badge-severity-high {
-    @apply inline-flex items-center rounded-full bg-rust-100 px-2.5 py-0.5 text-xs font-semibold text-rust-600;
+    @apply inline-flex items-center gap-1 rounded-md bg-rust-100 border border-rust-200 px-2 py-0.5 text-[11px] font-semibold text-rust-600;
   }
-
-  /* Stage badges */
   .badge-stage {
-    @apply inline-flex items-center rounded-full border border-sage-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-ink/70;
+    @apply inline-flex items-center rounded-md border border-sage-200 bg-sage-50 px-2 py-0.5 text-[11px] font-medium text-ink/70;
   }
 
-  /* Tab bar item */
+  .section-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/50;
+  }
+
   .tab-item {
-    @apply flex flex-col items-center gap-0.5 py-2 px-3 font-display text-[10px] font-semibold transition-colors;
+    @apply flex flex-col items-center justify-center gap-1 py-2 font-display text-[10px] font-medium transition-colors;
   }
   .tab-item-active {
-    @apply text-leaf-600;
+    @apply text-leaf-700 font-semibold;
   }
   .tab-item-inactive {
-    @apply text-ink/40;
+    @apply text-ink/45 hover:text-ink/70;
   }
 }
 
-/* ─── Keyframe animations ──────────────────────────────────────────────────── */
-
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(181, 80, 45, 0.5); }
-  70% { box-shadow: 0 0 0 14px rgba(181, 80, 45, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(181, 80, 45, 0); }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slide-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to   { transform: translateY(0); opacity: 1; }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes shimmer {
@@ -166,21 +134,13 @@
   100% { background-position: 200% 0; }
 }
 
-.animate-pulse-ring {
-  animation: pulse-ring 2s infinite;
-}
-
 .animate-fade-in-up {
-  animation: fade-in-up 0.35s ease-out both;
-}
-
-.animate-slide-up {
-  animation: slide-up 0.3s ease-out both;
+  animation: fade-in-up 0.28s ease-out both;
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #e8e3cc 25%, #f0ecda 50%, #e8e3cc 75%);
+  background: linear-gradient(90deg, #eceae2 25%, #f4f3ee 50%, #eceae2 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 1.4s infinite;
   border-radius: 0.5rem;
 }

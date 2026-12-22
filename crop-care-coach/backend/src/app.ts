@@ -7,6 +7,7 @@ import diaryRoutes from "./routes/diary.routes";
 import diagnosisRoutes from "./routes/diagnosis.routes";
 import callRoutes from "./routes/call.routes";
 import voiceRoutes from "./routes/voice.routes";
+import adminRoutes from "./routes/admin.routes";
 
 export const app = express();
 
@@ -20,6 +21,7 @@ app.use("/api/diary", diaryRoutes);
 app.use("/api/diagnosis", diagnosisRoutes);
 app.use("/api/calls", callRoutes);
 app.use("/api/voice", voiceRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Must be registered last — Express calls this for any error passed to next()
 app.use(errorHandler);
