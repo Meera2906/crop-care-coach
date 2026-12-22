@@ -6,10 +6,11 @@ AI-assisted crop advisory platform built for small farmers over low-bandwidth (2
 
 ```mermaid
 flowchart LR
-    A["React + Vite + Tailwind v4<br/>(Client-side WebP compression)"] -->|"< 150 KB multipart upload"| B["Node.js / Express + TypeScript<br/>(JWT Auth, Prisma, Twilio)"]
-    B -->|"POST /predict"| C["FastAPI ML Service<br/>(MobileNetV2 TFLite, 15 classes)"]
-    B --> D[("PostgreSQL<br/>(Prisma ORM)")]
-    B -->|"TwiML + HMAC webhooks"| E["Twilio Voice<br/>(Automated / Live Expert)"]
+    U["Farmer (Mobile Browser)"] --> F["Frontend<br/>React 19 + Vite + Tailwind v4<br/>(:5173)"]
+    F -->|"1. Resize <=800px & WebP <150KB<br/>2. JWT Bearer Token"| B["Backend API<br/>Node.js + Express + TS<br/>(:4000)"]
+    B -->|"Multipart image proxy"| M["ML Service<br/>FastAPI + TFLite<br/>(:8000)"]
+    B --> DB[("PostgreSQL<br/>(Prisma ORM)")]
+    B -->|"TwiML + HMAC webhooks"| T["Twilio Voice<br/>(or Simulated Mode)"]
 ```
 
 ## Repo layout
