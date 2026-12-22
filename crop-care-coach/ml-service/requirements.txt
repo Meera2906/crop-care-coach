@@ -4,9 +4,7 @@ pillow==10.4.0
 numpy==1.26.4
 python-multipart==0.0.9
 
-# Pick ONE inference backend depending on your platform:
-# tflite-runtime is lighter and what you'll want in the Docker/Render deploy,
-# but it doesn't ship wheels for every platform (e.g. some Mac setups) —
-# use plain tensorflow locally on those, model.py falls back to it automatically.
-tflite-runtime==2.14.0
-# tensorflow==2.17.0
+# Use tensorflow-cpu==2.17.1 to match the exact TF 2.17 opcode versions
+# (e.g. FULLY_CONNECTED v12) in models/plant_disease.tflite without needing
+# to re-export the trained model. Older tflite-runtime==2.14.0 cannot load it.
+tensorflow-cpu==2.17.1

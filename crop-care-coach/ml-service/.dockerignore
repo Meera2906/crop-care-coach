@@ -1,0 +1,15 @@
+.venv
+venv
+__pycache__
+*.pyc
+training
+evaluation
+tests
+create_model.py
+models/*.h5
+models/*.keras
+models/dev_*.tflite
+.env
+.env.*
+*.log
+.git

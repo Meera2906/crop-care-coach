@@ -53,6 +53,51 @@ crop-care-coach/
 
 ## Local development
 
+### Option A: Docker Compose (Recommended — All 4 Services)
+
+**Prerequisites:** Docker Desktop running (Windows/macOS) or Docker Engine + Compose v2 (Linux).
+
+> [!WARNING]
+> **Never run `docker compose down -v`** — the existing PostgreSQL volume **`crop-care-postgres-data`** is declared as `external: true` to protect your database data.
+
+1. **Create root `.env`:**
+   ```bash
+   cp .env.example .env
+   # Set POSTGRES_PASSWORD (matching your existing crop-care-postgres-data DB) and JWT_SECRET.
+   # Twilio and Weather/Mandi keys are optional.
+   ```
+2. **Build and start all four services:**
+   ```bash
+   docker compose build
+   docker compose up -d
+   ```
+   Compose waits for `postgres` and `ml-service` (`model_loaded: true`, `mock_mode: false`) to report healthy, runs `npx prisma migrate deploy` inside `backend`, and starts `frontend` (Nginx with SPA fallback).
+3. **Verify URLs & health checks:**
+   - Frontend: `http://localhost:5173` (health: `http://localhost:5173/healthz`)
+   - Backend API: `http://localhost:4000` (health: `http://localhost:4000/health`)
+   - ML Service: `http://localhost:8000` (health: `http://localhost:8000/health`, Swagger: `/docs`)
+   - Admin Console: `http://localhost:5173/admin/login`
+4. **Stop or restart safely (preserves all DB data):**
+   ```bash
+   docker compose restart
+   docker compose stop
+   docker compose down        # safe: NEVER add -v
+   ```
+5. **Create an Admin user (protected CLI, never public signup):**
+   ```powershell
+   cd backend
+   $env:ADMIN_PHONE="9999000001"
+   $env:ADMIN_PASSWORD="your-strong-password"
+   $env:ADMIN_NAME="Operations Admin"
+   .\node_modules\.bin\ts-node.cmd prisma/seed-admin.ts
+   ```
+6. **Troubleshooting:**
+   - **Port `5432` conflict on Windows:** Stop the native Windows PostgreSQL service (`Stop-Service postgresql-x64-18` in Admin PowerShell) so Docker publishes `5432`.
+   - **Model fails to load inside Docker:** `ml-service/requirements.txt` uses `tensorflow-cpu==2.17.1` to match the `FULLY_CONNECTED` v12 opcode in `models/plant_disease.tflite` (older `tflite-runtime==2.14.0` cannot load it).
+   - **Migrations:** Backend automatically runs `npx prisma migrate deploy` on boot (never `db push` or `migrate reset`).
+
+### Option B: Run Services Directly (Without Docker)
+
 Run each service in its own terminal. See each service's README for details:
 
 1. **ML Service** (`http://localhost:8000`, Swagger UI at `/docs`):
@@ -68,7 +113,7 @@ Run each service in its own terminal. See each service's README for details:
    cd backend
    npm install
    cp .env.example .env     # set DATABASE_URL and JWT_SECRET; Twilio vars optional
-   npx prisma migrate dev --name init
+   npx prisma migrate deploy
    npm run dev
    ```
 3. **Frontend** (`http://localhost:5173`):
