@@ -36,6 +36,13 @@ export async function createEntry(req: Request, res: Response) {
     throw new HttpError(400, parsed.error.issues.map((i) => i.message).join(", "));
   }
 
+  if (parsed.data.diagnosisId) {
+    const diagnosis = await prisma.diagnosis.findFirst({
+      where: { id: parsed.data.diagnosisId, userId: req.user!.userId },
+    });
+    if (!diagnosis) throw new HttpError(404, "Diagnosis not found");
+  }
+
   const entry = await prisma.diaryEntry.create({
     data: { ...parsed.data, userId: req.user!.userId },
   });
@@ -52,6 +59,13 @@ export async function updateEntry(req: Request, res: Response) {
     where: { id: req.params.id, userId: req.user!.userId },
   });
   if (!existing) throw new HttpError(404, "Diary entry not found");
+
+  if (parsed.data.diagnosisId) {
+    const diagnosis = await prisma.diagnosis.findFirst({
+      where: { id: parsed.data.diagnosisId, userId: req.user!.userId },
+    });
+    if (!diagnosis) throw new HttpError(404, "Diagnosis not found");
+  }
 
   const entry = await prisma.diaryEntry.update({
     where: { id: req.params.id },
